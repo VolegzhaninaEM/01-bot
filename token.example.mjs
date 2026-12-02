@@ -1,0 +1,1 @@
+export const TELEGRAM_TOKEN = "YOUR_TELEGRAM_BOT_TOKEN";
