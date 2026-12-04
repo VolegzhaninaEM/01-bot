@@ -61,6 +61,11 @@ app.get("/schedule", (c) => {
   return c.json(filteredSchedule, 200, jsonHeaders);
 });
 
+app.post("/telegram/webhook",(c) => {
+  console.log("webhook");
+  return c.json({ message: "Webhook" });
+})
+
 serve({ fetch: app.fetch, port: PORT }, ({ port }) => {
   console.log(`Server is listening on port ${port}`);
 });
