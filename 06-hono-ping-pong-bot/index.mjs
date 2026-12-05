@@ -1,10 +1,14 @@
+import { timingSafeEqual } from "node:crypto";
 import { serve } from "@hono/node-server";
 import { Hono } from "hono";
-import { TELEGRAM_TOKEN } from "../token.mjs";
+import * as telegramConfig from "../token.mjs";
 
 const PORT = Number(process.env.PORT ?? 3002);
 const EXAMPLE_WEBHOOK_URL = "https://chief-nuclear-hide-played.trycloudflare.com" + "/telegram/webhook";
 const webhookUrl = process.env.TELEGRAM_WEBHOOK_URL ?? EXAMPLE_WEBHOOK_URL;
+const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET ?? telegramConfig.TELEGRAM_WEBHOOK_SECRET ?? "";
+const validWebhookSecret = /^[A-Za-z0-9_-]{1,256}$/.test(webhookSecret);
+const expectedWebhookSecret = Buffer.from(webhookSecret);
 const jsonHeaders = { "Content-Type": "application/json; charset=utf-8" };
 
 const technologies = [
@@ -65,6 +69,16 @@ app.get("/schedule", (c) => {
 });
 
 app.post("/telegram/webhook", async (c) => {
+  if (!validWebhookSecret) return c.json({ message: "Webhook unavailable" }, 503);
+
+  const receivedSecret = Buffer.from(c.req.header("X-Telegram-Bot-Api-Secret-Token") ?? "");
+  if (
+    receivedSecret.length !== expectedWebhookSecret.length ||
+    !timingSafeEqual(receivedSecret, expectedWebhookSecret)
+  ) {
+    return c.json({ message: "Forbidden" }, 403);
+  }
+
   const body = await c.req.json();
   console.log("webhook", JSON.stringify(body, null, 2));
   return c.json({ message: "Webhook" });
@@ -73,13 +87,18 @@ app.post("/telegram/webhook", async (c) => {
 serve({ fetch: app.fetch, port: PORT }, async ({ port }) => {
   console.log(`Server is listening on port ${port}`);
 
+  if (!validWebhookSecret) {
+    console.error("Set TELEGRAM_WEBHOOK_SECRET in the environment or token.mjs to 1–256 letters, digits, underscores, or hyphens.");
+    return;
+  }
+
 //  if (webhookUrl === EXAMPLE_WEBHOOK_URL) return;
 
   try {
-    const response = await fetch(`https://api.telegram.org/bot${TELEGRAM_TOKEN}/setWebhook`, {
+    const response = await fetch(`https://api.telegram.org/bot${telegramConfig.TELEGRAM_TOKEN}/setWebhook`, {
       method: "POST",
       headers: jsonHeaders,
-      body: JSON.stringify({ url: webhookUrl }),
+      body: JSON.stringify({ url: webhookUrl, secret_token: webhookSecret }),
     });
     const result = await response.json();
 
