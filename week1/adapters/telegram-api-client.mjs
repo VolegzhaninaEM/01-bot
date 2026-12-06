@@ -32,31 +32,34 @@ export const telegramApiClient = {
     }
   },
 
-  async getUpdates(offset) {
-    const response = await fetch(
-      `${this.apiUrl}/getUpdates?timeout=30&offset=${offset}`,
-    );
-    const { result } = await response.json();
-    return result;
+  async setMyCommands(commands) {
+    try {
+      const response = await fetch(`${this.apiUrl}/setMyCommands`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({ commands }),
+      });
+      const result = await response.json();
+
+      if (!response.ok || !result?.ok) {
+        throw new Error(result?.description ?? `HTTP ${response.status}`);
+      }
+
+      console.log("Telegram command menu registered");
+    } catch (error) {
+      console.error("Could not register Telegram commands:", error.message);
+    }
   },
 
-  async sendMessage({ chatId, prefix, text }) {
-    const fullText = `${prefix}\n${text}`;
-    const texts = [...fullText].length <= 4096 ? [fullText] : [prefix, text];
+  async sendMessage({ chatId, text }) {
+    const response = await fetch(`${this.apiUrl}/sendMessage`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ chat_id: chatId, text }),
+    });
 
-    for (const replyText of texts) {
-      const response = await fetch(`${this.apiUrl}/sendMessage`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          chat_id: chatId,
-          text: replyText,
-        }),
-      });
-
-      if (!response.ok) {
-        throw new Error(`sendMessage: HTTP ${response.status}`);
-      }
+    if (!response.ok) {
+      throw new Error(`sendMessage: HTTP ${response.status}`);
     }
   },
 };
