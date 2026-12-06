@@ -11,6 +11,7 @@ Deployment_Node(telegramCloud, "Инфраструктура Telegram") {
 Deployment_Node(cloudflare, "Cloudflare Edge", "Публичный HTTPS-адрес *.trycloudflare.com")
 System_Ext(weather, "WeatherAPI", "api.weatherapi.com")
 System_Ext(rates, "Frankfurter", "api.frankfurter.dev")
+System_Ext(dogs, "Dog CEO", "dog.ceo и images.dog.ceo")
 
 Deployment_Node(workstation, "Компьютер разработчика", "Локальная среда") {
     Deployment_Node(tunnel, "cloudflared", "npm run tunnel", "Открывает исходящий туннель. Проксирует запросы на 127.0.0.1:3002.")
@@ -22,9 +23,11 @@ Deployment_Node(workstation, "Компьютер разработчика", "Л�
 Rel(telegram, cloudflare, "Доставляет POST /telegram/webhook", "HTTPS")
 Rel(cloudflare, tunnel, "Передаёт запрос по туннелю, открытому cloudflared", "HTTP/2 поверх TLS")
 Rel(tunnel, backend, "Передаёт POST", "HTTP")
-Rel(backend, telegram, "Вызывает setWebhook, setMyCommands и sendMessage", "Исходящий HTTPS")
+Rel(backend, telegram, "Регистрирует вебхук и команды, отправляет текст и фото", "Исходящий HTTPS")
 Rel(backend, weather, "Запрашивает прогноз", "Исходящий HTTPS")
 Rel(backend, rates, "Запрашивает курс", "Исходящий HTTPS")
+Rel(backend, dogs, "Запрашивает ссылку на фото", "Исходящий HTTPS")
+Rel(telegram, dogs, "Загружает фото по ссылке", "HTTPS")
 
 SHOW_LEGEND()
 @enduml

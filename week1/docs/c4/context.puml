@@ -6,16 +6,18 @@ title C4 · Контекст · Telegram-бот Week 1
 LAYOUT_LEFT_RIGHT()
 
 Person(user, "Пользователь Telegram", "Пользуется ботом в чате.")
-System(bot, "Telegram-бот Week 1", "Показывает доступные команды, даёт прогноз по городу и переводит суммы в USD.")
+System(bot, "Telegram-бот Week 1", "Показывает команды, даёт прогноз, переводит суммы в USD и отправляет случайные фото собак.")
 System_Ext(telegram, "Telegram", "Связывает чат пользователя с ботом.")
 System_Ext(weather, "WeatherAPI", "Предоставляет прогнозы погоды и предупреждения.")
 System_Ext(rates, "Frankfurter", "Предоставляет обменные курсы валют.")
+System_Ext(dogs, "Dog CEO", "Предоставляет фотографии собак.")
 
 Rel(user, bot, "Отправляет команды и получает ответы", "Через Telegram")
 Rel(telegram, bot, "Доставляет сообщения")
 Rel(bot, telegram, "Отправляет ответы в чат")
 Rel(bot, weather, "Запрашивает прогноз по городу")
 Rel(bot, rates, "Запрашивает курс к USD")
+Rel(bot, dogs, "Запрашивает случайное фото собаки")
 
 SHOW_LEGEND()
 @enduml

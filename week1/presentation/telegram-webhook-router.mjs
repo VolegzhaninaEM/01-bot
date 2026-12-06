@@ -1,15 +1,11 @@
-import { timingSafeEqual } from "node:crypto";
 import { Hono } from "hono";
-import { telegramApiClient, validWebhookSecret, webhookSecret } from "../adapters/telegram-api-client.mjs";
-import {
-  botCommandMenu,
-  convertUseCase,
-  startUseCase,
-  unknownCommandUseCase,
-  weatherUseCase,
-} from "../application/bot-commands-use-case.mjs";
+import { convertUseCase } from "../application/convert-use-case.mjs";
+import { dogUseCase } from "../application/dog-use-case.mjs";
+import { startUseCase } from "../application/start-use-case.mjs";
+import { telegramDeliveryUseCase } from "../application/telegram-delivery-use-case.mjs";
+import { unknownCommandUseCase } from "../application/unknown-command-use-case.mjs";
+import { weatherUseCase } from "../application/weather-use-case.mjs";
 
-const expectedWebhookSecret = Buffer.from(webhookSecret);
 const commandPattern = /^\/(?<name>\w+)(?:@\w+)?(?:\s+(?<args>.*))?$/s;
 
 async function getCommandReply(text) {
@@ -25,16 +21,15 @@ async function getCommandReply(text) {
       return weatherUseCase.execute(args);
     case "convert":
       return convertUseCase.execute(args);
+    case "dog":
+      return dogUseCase.execute(args);
     default:
       return unknownCommandUseCase.execute();
   }
 }
 
 export function registerTelegramBot(webhookUrl) {
-  return Promise.all([
-    telegramApiClient.setWebhook(webhookUrl),
-    telegramApiClient.setMyCommands(botCommandMenu),
-  ]);
+  return telegramDeliveryUseCase.register(webhookUrl);
 }
 
 export const telegramWebhookRouter = new Hono({ getPath: (request) => new URL(request.url).pathname });
@@ -46,22 +41,18 @@ telegramWebhookRouter.notFound((c) =>
 );
 
 telegramWebhookRouter.post("/telegram/webhook", async (c) => {
-  if (!validWebhookSecret) return c.json({ message: "Webhook unavailable" }, 503);
-
-  const receivedSecret = Buffer.from(c.req.header("X-Telegram-Bot-Api-Secret-Token") ?? "");
-  if (
-    receivedSecret.length !== expectedWebhookSecret.length ||
-    !timingSafeEqual(receivedSecret, expectedWebhookSecret)
-  ) {
-    return c.json({ message: "Forbidden" }, 403);
-  }
+  const authorization = telegramDeliveryUseCase.authorizeWebhook(
+    c.req.header("X-Telegram-Bot-Api-Secret-Token"),
+  );
+  if (authorization === "unavailable") return c.json({ message: "Webhook unavailable" }, 503);
+  if (authorization === "forbidden") return c.json({ message: "Forbidden" }, 403);
 
   const update = await c.req.json();
   const message = update?.message;
   if (message?.chat?.id != null && typeof message.text === "string") {
     const chatId = message.chat.id;
     getCommandReply(message.text)
-      .then((text) => telegramApiClient.sendMessage({ chatId, text }))
+      .then((reply) => telegramDeliveryUseCase.sendReply({ chatId, reply }))
       .catch((error) => {
         console.error(`Не удалось ответить на апдейт ${update.update_id}`, error.message);
       });

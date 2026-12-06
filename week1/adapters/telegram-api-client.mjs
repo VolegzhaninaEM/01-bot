@@ -51,15 +51,18 @@ export const telegramApiClient = {
     }
   },
 
-  async sendMessage({ chatId, text }) {
-    const response = await fetch(`${this.apiUrl}/sendMessage`, {
+  async sendReply({ chatId, reply }) {
+    const isText = typeof reply === "string";
+    const method = isText ? "sendMessage" : "sendPhoto";
+    const payload = isText ? { text: reply } : { photo: reply.photo };
+    const response = await fetch(`${this.apiUrl}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: chatId, text }),
+      body: JSON.stringify({ chat_id: chatId, ...payload }),
     });
 
     if (!response.ok) {
-      throw new Error(`sendMessage: HTTP ${response.status}`);
+      throw new Error(`${method}: HTTP ${response.status}`);
     }
   },
 };
