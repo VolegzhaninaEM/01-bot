@@ -2,7 +2,7 @@
 !include <C4/C4_Context>
 !pragma layout smetana
 
-title C4 · Контекст · Telegram-бот Week 1
+title C4 · Контекст · Telegram-бот Week 1 (AS IS)
 LAYOUT_LEFT_RIGHT()
 
 Person(user, "Пользователь Telegram", "Пользуется ботом в чате.")

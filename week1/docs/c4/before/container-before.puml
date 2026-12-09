@@ -1,0 +1,22 @@
+@startuml
+!include <C4/C4_Container>
+!pragma layout smetana
+
+title C4 · Контейнеры · Telegram-бот Week 1 (TO BE)
+LAYOUT_LEFT_RIGHT()
+
+System_Ext(telegram, "Telegram", "Доставляет обновления и предоставляет Bot API.")
+System_Ext(weather, "WeatherAPI", "Возвращает текущую погоду по городу.")
+System_Ext(rates, "Frankfurter", "Возвращает курс валютной пары и дату курса.")
+
+System_Boundary(bot, "Telegram-бот Week 1") {
+    Container(backend, "HTTP-бэкенд", "Node.js, Hono", "Проверяет секрет вебхука, обрабатывает /start, /convert, /weather и подсказывает команды при нераспознанном сообщении.")
+}
+
+Rel(telegram, backend, "Доставляет обновление на POST /telegram/webhook", "HTTPS через Cloudflare Tunnel")
+Rel(backend, telegram, "Регистрирует вебхук и команды, отправляет текстовые ответы", "HTTPS, JSON")
+Rel(backend, weather, "Запрашивает текущую погоду по городу с API-ключом", "HTTPS, JSON")
+Rel(backend, rates, "Запрашивает курс исходной валюты к целевой", "HTTPS, JSON")
+
+SHOW_LEGEND()
+@enduml

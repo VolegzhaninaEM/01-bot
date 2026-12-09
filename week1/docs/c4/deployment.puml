@@ -2,7 +2,7 @@
 !include <C4/C4_Deployment>
 !pragma layout smetana
 
-title C4 · Deployment · Локальный запуск Week 1
+title C4 · Deployment · Локальный запуск Week 1 (AS IS)
 
 Deployment_Node(telegramCloud, "Инфраструктура Telegram") {
     Container_Ext(telegram, "Telegram Bot API", "Управляемый сервис", "Принимает команды бота и доставляет обновления на зарегистрированный URL.")

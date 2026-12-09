@@ -2,7 +2,7 @@
 !include <C4/C4_Container>
 !pragma layout smetana
 
-title C4 · Контейнеры · Telegram-бот Week 1
+title C4 · Контейнеры · Telegram-бот Week 1 (AS IS)
 LAYOUT_LEFT_RIGHT()
 
 System_Ext(telegram, "Telegram", "Доставляет обновления и предоставляет Bot API.")
