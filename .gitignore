@@ -13,3 +13,4 @@ yarn-error.log*
 .DS_Store
 /.idea/
 /token.mjs
+/week1/pnpm-lock.yaml
