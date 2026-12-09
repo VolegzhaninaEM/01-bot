@@ -1,0 +1,43 @@
+@startuml
+!include <C4/C4_Component>
+!pragma layout smetana
+
+title C4 · Компоненты · HTTP-бэкенд Week 1
+
+System_Ext(telegram, "Telegram", "Отправляет обновления и принимает вызовы Bot API.")
+System_Ext(weather, "WeatherAPI", "Публикует данные о погоде.")
+System_Ext(rates, "Frankfurter", "Публикует курсы валют.")
+System_Ext(dogs, "Dog CEO", "Предоставляет фотографии собак.")
+
+Container_Boundary(backend, "HTTP-бэкенд · Node.js / Hono") {
+    Component(entry, "Точка входа", "index.mjs", "Запускает слой Presentation через Hono.")
+    Component(router, "Роутер вебхука", "presentation / telegram-webhook-router.mjs", "Принимает HTTP-запрос и выбирает сценарий по команде.")
+    Component(help, "Справка по командам", "application / start-use-case.mjs, unknown-command-use-case.mjs", "Показывает команды для /start и подсказывает их при неверном вводе.")
+    Component(weatherCase, "Прогноз погоды", "application / weather-use-case.mjs", "Форматирует прогноз по городу.")
+    Component(convertCase, "Конвертация валюты", "application / convert-use-case.mjs", "Проверяет сумму и рассчитывает эквивалент в USD.")
+    Component(dogCase, "Случайное фото собаки", "application / dog-use-case.mjs", "Формирует ответ со ссылкой на фото.")
+    Component(delivery, "Доставка в Telegram", "application / telegram-delivery-use-case.mjs", "Проверяет секрет вебхука, регистрирует бота и передаёт готовый ответ.")
+    Component(telegramClient, "Клиент Telegram API", "adapters / telegram-api-client.mjs", "Отправляет текст или фото и выполняет вызовы регистрации.")
+    Component(weatherClient, "Клиент WeatherAPI", "adapters / weather-api-client.mjs", "Получает прогноз на три дня и предупреждения.")
+    Component(rateClient, "Клиент Frankfurter", "adapters / frankfurter-api-client.mjs", "Получает курс и дату курса валютной пары.")
+    Component(dogClient, "Клиент Dog CEO", "adapters / dog-api-client.mjs", "Получает ссылку на случайное фото собаки.")
+}
+
+Rel(entry, router, "Запускает через serve()")
+Rel(telegram, router, "Доставляет обновление", "POST /telegram/webhook")
+Rel(router, help, "Запрашивает справку")
+Rel(router, weatherCase, "Передаёт название города")
+Rel(router, convertCase, "Передаёт сумму и валюту")
+Rel(router, dogCase, "Запрашивает фото")
+Rel(router, delivery, "Проверяет запрос и передаёт ответ")
+Rel(weatherCase, weatherClient, "Получает прогноз по городу")
+Rel(convertCase, rateClient, "Получает курс к USD")
+Rel(dogCase, dogClient, "Получает ссылку на фото")
+Rel(weatherClient, weather, "Запрашивает прогноз", "GET /v1/forecast.json")
+Rel(rateClient, rates, "Запрашивает курс", "GET /v2/rate/{base}/{quote}")
+Rel(dogClient, dogs, "Запрашивает случайное фото", "GET /api/breeds/image/random")
+Rel_R(delivery, telegramClient, "Регистрирует бота и отправляет ответ")
+Rel(telegramClient, telegram, "Отправляет в чат через sendMessage или sendPhoto", "HTTPS, JSON")
+
+SHOW_LEGEND()
+@enduml
