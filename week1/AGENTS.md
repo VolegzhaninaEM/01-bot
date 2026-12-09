@@ -2,8 +2,8 @@
 
 ## Именование
 
-- Имена папок слоёв начинаются со строчной буквы. В `week1` это `presentation`, `application` и `adapters`.
-- Имена файлов модулей пишутся в `kebab-case` (строчные буквы, слова разделены дефисом) с расширением `.mjs`. Точка входа называется `index.mjs`.
+- Имена папок слоёв начинаются со строчной буквы. В `week1/src` это `presentation`, `application` и `adapters`.
+- Имена файлов модулей пишутся в `kebab-case` (строчные буквы, слова разделены дефисом) с расширением `.mjs`. Точка входа в `week1` находится в `src/index.mjs`.
 - Имена объектов и методов в JavaScript пишутся в `camelCase`. Имя объекта отражает его назначение, например `telegramPollingServer`, `echoMessageUseCase` или `telegramApiClient`.
 
 ## Архитектура
@@ -41,7 +41,7 @@
 - `application` содержит логику команд и доставки. Объявляй по одному объекту сценария в каждом файле. Сценарий команды возвращает текст или ссылку на фото, а сценарий доставки передаёт ответ в Telegram API Client.
 - `adapters` взаимодействует с Telegram Bot API, WeatherAPI, Frankfurter и Dog CEO.
 
-В `index.mjs` запускай слой `presentation` прямым вызовом `serve()` из `@hono/node-server`.
+В `src/index.mjs` запускай слой `presentation` прямым вызовом `serve()` из `@hono/node-server`.
 
 Задавай `TELEGRAM_WEBHOOK_SECRET` через переменную окружения или в локальном `token.mjs`. Без настроенного секрета сервер запускается, пропускает регистрацию и отвечает `503` на запросы к вебхуку.
 

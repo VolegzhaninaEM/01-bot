@@ -10,7 +10,7 @@ System_Ext(rates, "Frankfurter", "Публикует курсы валют.")
 System_Ext(dogs, "Dog CEO", "Предоставляет фотографии собак.")
 
 Container_Boundary(backend, "HTTP-бэкенд · Node.js / Hono") {
-    Component(entry, "Точка входа", "index.mjs", "Запускает слой Presentation через Hono.")
+    Component(entry, "Точка входа", "src/index.mjs", "Запускает слой Presentation через Hono.")
     Component(router, "Роутер вебхука", "presentation / telegram-webhook-router.mjs", "Принимает HTTP-запрос и выбирает сценарий по команде.")
     Component(help, "Справка по командам", "application / start-use-case.mjs, unknown-command-use-case.mjs", "Показывает команды для /start и подсказывает их при неверном вводе.")
     Component(weatherCase, "Прогноз погоды", "application / weather-use-case.mjs", "Форматирует прогноз по городу.")
