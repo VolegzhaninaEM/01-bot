@@ -4,10 +4,10 @@
 
 ## Запуск
 
-1. Выполни `npm ci` в папке `week1`.
-2. Укажи `TELEGRAM_TOKEN` в локальном файле `../token.mjs` по образцу `../token.example.mjs`. Задай `TELEGRAM_WEBHOOK_SECRET` и `WEATHER_API_KEY` через переменные окружения или добавь их в этот файл как именованные экспорты.
+1. Выполни `npm install` в корне проекта.
+2. Укажи `TELEGRAM_TOKEN` в локальном файле `token.mjs` по образцу `token.example.mjs`. Задай `TELEGRAM_WEBHOOK_SECRET` и `WEATHER_API_KEY` через переменные окружения или добавь их в этот файл как именованные экспорты.
 3. Выполни `npm run tunnel` в отдельном терминале. Скопируй публичный HTTPS-адрес, который выведет Cloudflare.
-4. Подставь этот адрес вместо `example.trycloudflare.com` и запусти бота из `week1`.
+4. Подставь этот адрес вместо `example.trycloudflare.com` и запусти бота из корня проекта.
 
    ```sh
    TELEGRAM_WEBHOOK_URL=https://example.trycloudflare.com/telegram/webhook npm start

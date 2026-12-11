@@ -1,4 +1,4 @@
-import * as telegramConfig from "../../../token.mjs";
+import * as telegramConfig from "../../token.mjs";
 
 export const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET ?? telegramConfig.TELEGRAM_WEBHOOK_SECRET ?? "";
 export const validWebhookSecret = /^[A-Za-z0-9_-]{1,256}$/.test(webhookSecret);

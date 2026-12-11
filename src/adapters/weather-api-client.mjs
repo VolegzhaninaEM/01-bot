@@ -1,4 +1,4 @@
-import * as config from "../../../token.mjs";
+import * as config from "../../token.mjs";
 
 export const weatherApiClient = {
   async getForecast(city) {
