@@ -1,10 +1,10 @@
-import { commandList } from "./bot-command-menu.mjs";
-import { unknownCommandUseCase } from "./unknown-command-use-case.mjs";
+import { commandExamples } from "./bot-command-menu.mjs";
 
 export const startUseCase = {
-  execute(args = "") {
-    if (args) return unknownCommandUseCase.execute();
-
-    return `Привет! Вот доступные команды.\n\n${commandList}`;
+  execute(firstName, { includeDogCommand = true } = {}) {
+    const name = typeof firstName === "string" ? firstName.trim() : "";
+    const greeting = name ? `👋 Привет, ${name}!` : "👋 Привет!";
+    const reply = `${greeting} Я умею конвертировать валюты и показывать погоду.\nПопробуй, например:\n${commandExamples}`;
+    return includeDogCommand ? `${reply}\n/dog — показать случайное фото собаки` : reply;
   },
 };

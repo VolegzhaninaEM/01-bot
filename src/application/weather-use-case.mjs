@@ -1,22 +1,24 @@
 import { weatherApiClient } from "../adapters/weather-api-client.mjs";
-import { unknownCommandUseCase } from "./unknown-command-use-case.mjs";
+
+const usage = "Формат: /weather <город>\nНапример: /weather Минск";
 
 export const weatherUseCase = {
   async execute(city) {
-    if (!city) return unknownCommandUseCase.execute();
+    if (!city) return `🤔 Не указан город.\n${usage}`;
 
-    const forecast = await weatherApiClient.getForecast(city).catch(() => undefined);
-    if (forecast === undefined) {
-      return "Прогноз сейчас недоступен. Попробуй позже.";
+    const weather = await weatherApiClient.getCurrentWeather(city).catch(() => undefined);
+    if (weather === undefined) {
+      return "⚠️ Сервис погоды сейчас недоступен, попробуй позже.";
     }
-    if (forecast === null) {
-      return "Город не найден. Проверь название или добавь страну.";
+    if (weather === null) {
+      return `❌ Не нашёл город «${city}».\n${usage}`;
     }
 
-    const forecastLines = forecast.days.map(({ date, minimum, maximum, condition }) =>
-      `${date}: ${minimum}…${maximum} °C, ${condition}`,
-    );
-    const alerts = forecast.alerts.slice(0, 3).map((headline) => `⚠️ ${headline.slice(0, 200)}`);
-    return [`Прогноз для ${forecast.location}`, ...forecastLines, ...alerts].join("\n");
+    const { name, country, localTime, condition, temperature, feelsLike, windSpeed, humidity } = weather;
+    return [
+      `🌤 ${name}, ${country} (${localTime})`,
+      `${condition}, ${temperature}°C (ощущается как ${feelsLike}°C)`,
+      `Ветер ${windSpeed} км/ч, влажность ${humidity}%`,
+    ].join("\n");
   },
 };

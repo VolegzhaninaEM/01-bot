@@ -1,10 +1,10 @@
-import * as telegramConfig from "../../token.mjs";
+import { telegramToken, webhookSecret } from "./config/bot-config.mjs";
 
-export const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET ?? telegramConfig.TELEGRAM_WEBHOOK_SECRET ?? "";
+export { webhookSecret };
 export const validWebhookSecret = /^[A-Za-z0-9_-]{1,256}$/.test(webhookSecret);
 
 export const telegramApiClient = {
-  apiUrl: `https://api.telegram.org/bot${telegramConfig.TELEGRAM_TOKEN}`,
+  apiUrl: `https://api.telegram.org/bot${telegramToken}`,
 
   async setWebhook(webhookUrl) {
     if (!validWebhookSecret) {

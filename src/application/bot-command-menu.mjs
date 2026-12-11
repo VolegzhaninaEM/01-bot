@@ -1,14 +1,32 @@
+const convertCommand = {
+  command: "convert",
+  parameters: "<сумма> <из валюты> <в валюту>",
+  description: "конвертация",
+  example: "/convert 100 USD EUR",
+};
+const weatherCommand = {
+  command: "weather",
+  parameters: "<город>",
+  description: "погода сейчас",
+  example: "/weather Минск",
+};
+
 const commandDefinitions = [
-  { command: "start", description: "Показать список команд" },
-  { command: "weather", parameters: "<город>", description: "Прогноз погоды на три дня" },
-  { command: "convert", parameters: "<сумма> <код валюты>", description: "Перевести сумму в доллары США" },
+  { command: "start", description: "Показать примеры команд" },
+  weatherCommand,
+  convertCommand,
   { command: "dog", description: "Показать случайное фото собаки" },
 ];
 
-export const commandList = commandDefinitions.map(({ command, parameters, description }) => {
-  const usage = parameters ? `/${command} ${parameters}` : `/${command}`;
-  return `${usage} — ${description}.`;
-}).join("\n");
+const commandsWithExamples = [convertCommand, weatherCommand];
+
+export const commandExamples = commandsWithExamples.map(({ example }) => example).join("\n");
+
+export const commandHelp = commandsWithExamples
+  .map(({ command, parameters, description, example }) =>
+    `/${command} ${parameters} — ${description}, например ${example}`,
+  )
+  .join("\n");
 
 export const botCommandMenu = commandDefinitions.map(({ command, parameters, description }) => ({
   command,
