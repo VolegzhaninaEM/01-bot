@@ -7,6 +7,11 @@ export const telegramApiClient = {
   apiUrl: `https://api.telegram.org/bot${telegramToken}`,
 
   async setWebhook(webhookUrl) {
+    if (!webhookUrl) {
+      console.log("Set TELEGRAM_WEBHOOK_URL in token.mjs or the environment to register the Telegram webhook.");
+      return;
+    }
+
     if (!validWebhookSecret) {
       console.error("Set TELEGRAM_WEBHOOK_SECRET in the environment or token.mjs to 1–256 letters, digits, underscores, or hyphens.");
       return;
