@@ -1,7 +1,9 @@
-import { commandHelp } from "./bot-command-menu.mjs";
+import { unknownCommandPresenter } from "../presentation/unknown-command-presenter.mjs";
+import { telegramDeliveryUseCase } from "./telegram-delivery-use-case.mjs";
 
 export const unknownCommandUseCase = {
-  execute() {
-    return `Рад буду помочь, выбери команду:\n${commandHelp}`;
+  execute({ chatId }) {
+    const reply = unknownCommandPresenter.hint();
+    return telegramDeliveryUseCase.sendReply({ chatId, reply });
   },
 };

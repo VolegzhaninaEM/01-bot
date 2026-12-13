@@ -2,54 +2,55 @@
 !include <C4/C4_Component>
 !pragma layout smetana
 
-title C4 · Компоненты · HTTP-бэкенд Week 1 (AS IS)
+title C4 · Компоненты · HTTP-бэкенд Week 1
 
-System_Ext(telegram, "Telegram", "Отправляет обновления и принимает вызовы Bot API.")
-System_Ext(weather, "WeatherAPI", "Публикует данные о погоде.")
+System_Ext(telegram, "Telegram", "Доставляет обновления и принимает вызовы Bot API.")
+System_Ext(weather, "WeatherAPI", "Публикует текущие погодные данные.")
 System_Ext(rates, "Frankfurter", "Публикует курсы валют.")
 System_Ext(dogs, "Dog CEO", "Предоставляет фотографии собак.")
 
 Container_Boundary(backend, "HTTP-бэкенд · Node.js / Hono") {
-    Component(entry, "src/index.mjs", "Node.js", "Запускает HTTP-сервер через Hono.")
+    Component(entry, "src/index.mjs", "Node.js", "Читает конфигурацию запуска и вызывает serve().")
 
     Boundary(presentation, "presentation") {
-        Component(telegramWebhookRouter, "telegramWebhookRouter", "telegram-webhook-router.mjs", "Принимает HTTP-запрос и выбирает сценарий по команде.")
+        Component(httpApp, "httpApp", "Hono", "Подключает маршрут вебхука и обрабатывает неизвестные HTTP-пути.")
+        Component(telegramWebhookRouter, "telegramWebhookRouter", "JavaScript", "Разбирает команды Telegram и передаёт поля сценариям.")
+        Component(presenters, "Presenters команд", "JavaScript", "Оформляют тексты ответов.")
     }
-
     Boundary(application, "application") {
-        Component(startUseCase, "startUseCase", "start-use-case.mjs", "Приветствует пользователя и показывает команды.")
-        Component(unknownCommandUseCase, "unknownCommandUseCase", "unknown-command-use-case.mjs", "Подсказывает доступные команды при неверном вводе.")
-        Component(weatherUseCase, "weatherUseCase", "weather-use-case.mjs", "Форматирует прогноз по городу.")
-        Component(telegramDeliveryUseCase, "telegramDeliveryUseCase", "telegram-delivery-use-case.mjs", "Проверяет секрет вебхука, регистрирует бота и передаёт готовый ответ.")
-        Component(convertUseCase, "convertUseCase", "convert-use-case.mjs", "Проверяет сумму и рассчитывает эквивалент в USD.")
-        Component(dogUseCase, "dogUseCase", "dog-use-case.mjs", "Формирует ответ со ссылкой на фото.")
+        Component(commands, "Сценарии команд", "JavaScript", "Выбирают ответ и получателя.")
+        Component(telegramDeliveryUseCase, "telegramDeliveryUseCase", "JavaScript", "Проверяет секрет вебхука, регистрирует бота и передаёт ответ адаптеру.")
     }
-
     Boundary(adapters, "adapters") {
-        Component(telegramApiClient, "telegramApiClient", "telegram-api-client.mjs", "Отправляет текст или фото и выполняет вызовы регистрации.")
-        Component(weatherApiClient, "weatherApiClient", "weather-api-client.mjs", "Получает прогноз на три дня и предупреждения.")
-        Component(frankfurterApiClient, "frankfurterApiClient", "frankfurter-api-client.mjs", "Получает курс и дату курса валютной пары.")
-        Component(dogApiClient, "dogApiClient", "dog-api-client.mjs", "Получает ссылку на случайное фото собаки.")
+        Component(telegramApiClient, "telegramApiClient", "JavaScript", "Отправляет сообщения и фото через Bot API.")
+        Component(weatherApiClient, "weatherApiClient", "JavaScript", "Получает текущую погоду.")
+        Component(frankfurterApiClient, "frankfurterApiClient", "JavaScript", "Получает курс и дату курса.")
+        Component(dogApiClient, "dogApiClient", "JavaScript", "Получает ссылку на фото.")
     }
 }
 
-Rel(entry, telegramWebhookRouter, "Запускает через serve()")
-Rel(telegram, telegramWebhookRouter, "Доставляет обновление", "POST /telegram/webhook")
-Rel(telegramWebhookRouter, startUseCase, "Обрабатывает /start")
-Rel(telegramWebhookRouter, unknownCommandUseCase, "Запрашивает подсказку")
-Rel(telegramWebhookRouter, weatherUseCase, "Передаёт название города")
-Rel(telegramWebhookRouter, telegramDeliveryUseCase, "Проверяет запрос и передаёт готовый ответ любого сценария")
-Rel(telegramWebhookRouter, convertUseCase, "Передаёт сумму и валюту")
-Rel(telegramWebhookRouter, dogUseCase, "Запрашивает фото")
-Rel(startUseCase, unknownCommandUseCase, "Запрашивает подсказку при неверном вводе")
-Rel(weatherUseCase, weatherApiClient, "Получает прогноз по городу")
-Rel(convertUseCase, frankfurterApiClient, "Получает курс к USD")
-Rel(dogUseCase, dogApiClient, "Получает ссылку на фото")
-Rel(weatherApiClient, weather, "Запрашивает прогноз", "GET /v1/forecast.json")
-Rel(frankfurterApiClient, rates, "Запрашивает курс", "GET /v2/rate/{base}/{quote}")
-Rel(dogApiClient, dogs, "Запрашивает случайное фото", "GET /api/breeds/image/random")
+Rel(entry, httpApp, "Запускает")
+Rel(entry, telegramWebhookRouter, "Передаёт URL для регистрации")
+Rel(telegram, httpApp, "Доставляет обновление", "POST /telegram/webhook")
+Rel(httpApp, telegramWebhookRouter, "Направляет запрос")
+Rel(telegramWebhookRouter, commands, "Вызывает сценарий")
+Rel(telegramWebhookRouter, telegramDeliveryUseCase, "Проверяет секрет и запускает регистрацию")
+Rel(commands, presenters, "Получают текст ответа")
+Rel(commands, telegramDeliveryUseCase, "Передают получателя и ответ")
+Rel(commands, weatherApiClient, "Запрашивают текущую погоду")
+Rel(commands, frankfurterApiClient, "Запрашивают курс валютной пары")
+Rel(commands, dogApiClient, "Запрашивают фото")
 Rel(telegramDeliveryUseCase, telegramApiClient, "Регистрирует бота и отправляет ответ")
-Rel(telegramApiClient, telegram, "Отправляет в чат через sendMessage или sendPhoto", "HTTPS, JSON")
+Rel(telegramApiClient, telegram, "Вызывает Bot API", "HTTPS, JSON")
+Rel(weatherApiClient, weather, "Запрашивает текущую погоду", "GET /v1/current.json")
+Rel(frankfurterApiClient, rates, "Запрашивает курс", "GET /v2/rate/{base}/{quote}")
+Rel(dogApiClient, dogs, "Запрашивает фото", "GET /api/breeds/image/random")
+
+note right of presenters
+  Сценарии напрямую импортируют presenter'ы.
+  При введении выходных портов зависимость
+  будет идти через порт приложения.
+end note
 
 SHOW_LEGEND()
 @enduml

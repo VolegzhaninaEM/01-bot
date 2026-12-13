@@ -36,9 +36,12 @@
 
 ## Архитектура
 
-Точка входа `src/index.mjs` запускает Hono. Вебхук в `presentation` выбирает сценарий из `application`, а сценарии обращаются к внешним системам через `adapters`. Все три слоя находятся в `src/`. Все ответы в чат отправляет адаптер Telegram Bot API.
+Точка входа `src/index.mjs` запускает Hono. Роутер в `presentation` разбирает команду и передаёт поля сценарию из `application`. Сценарий проверяет входные данные, выбирает ответ и получателя. Presenter оформляет текст, а адаптер Telegram Bot API отправляет ответ в чат.
 
 - [C4 · Контекст](docs/c4/context.puml)
 - [C4 · Контейнеры](docs/c4/container.puml)
 - [C4 · Компоненты](docs/c4/component.puml)
+  - [Конвертация валют](docs/c4/component-convert.puml)
+  - [Текущая погода](docs/c4/component-weather.puml)
+  - [Приветствие и подсказка](docs/c4/component-simple-replies.puml)
 - [C4 · Развёртывание](docs/c4/deployment.puml)

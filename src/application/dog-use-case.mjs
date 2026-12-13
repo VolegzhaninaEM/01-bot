@@ -1,18 +1,16 @@
 import { dogApiClient } from "../adapters/dog-api-client.mjs";
-import { unknownCommandUseCase } from "./unknown-command-use-case.mjs";
+import { dogPresenter } from "../presentation/dog-presenter.mjs";
+import { telegramDeliveryUseCase } from "./telegram-delivery-use-case.mjs";
 
 export const dogUseCase = {
-  async execute(args) {
-    if (args) return unknownCommandUseCase.execute();
-
+  async execute({ chatId }) {
+    let photo;
     try {
-      const photo = await dogApiClient.getRandomImage();
-      return { photo };
+      photo = await dogApiClient.getRandomImage();
     } catch (error) {
-      if (error.name === "TimeoutError") {
-        return "Фото собаки загружается слишком долго. Попробуй ещё раз.";
-      }
-      return "Не удалось получить фото собаки. Попробуй позже.";
+      const reply = error.name === "TimeoutError" ? dogPresenter.timedOut() : dogPresenter.unavailable();
+      return telegramDeliveryUseCase.sendReply({ chatId, reply });
     }
+    return telegramDeliveryUseCase.sendReply({ chatId, reply: { photo } });
   },
 };

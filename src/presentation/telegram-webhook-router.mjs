@@ -6,26 +6,35 @@ import { unknownCommandUseCase } from "../application/unknown-command-use-case.m
 import { weatherUseCase } from "../application/weather-use-case.mjs";
 
 const commandPattern = /^\/(?<name>\w+)(?:@\w+)?(?:\s+(?<args>.*))?$/s;
+const decimalAmount = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/;
 
-async function getCommandReply(message) {
+function parseConvertArgs(args) {
+  const [amountText, from, to, ...extraArgs] = args.split(/\s+/);
+  const amount = decimalAmount.test(amountText) ? Number(amountText.replace(",", ".")) : undefined;
+  return { amount, from, to, hasExtraArgs: extraArgs.length > 0 };
+}
+
+async function dispatchCommand(message) {
+  const chatId = message.chat.id;
   const rawText = typeof message.text === "string" ? message.text : "";
   const text = rawText.trim();
-  if (text === "/") return startUseCase.execute(undefined, { includeDogCommand: false });
+  if (text === "/") return startUseCase.execute({ chatId, includeDogCommand: false });
 
   const command = commandPattern.exec(text)?.groups;
   const args = command?.args?.replace(/\s+/g, " ") ?? "";
 
   switch (command?.name.toLowerCase()) {
     case "start":
-      return startUseCase.execute(message.from?.first_name);
+      return startUseCase.execute({ chatId, firstName: message.from?.first_name });
     case "weather":
-      return weatherUseCase.execute(args);
+      return weatherUseCase.execute({ chatId, city: args });
     case "convert":
-      return convertUseCase.execute(args);
+      return convertUseCase.execute({ chatId, ...parseConvertArgs(args) });
     case "dog":
-      return rawText.startsWith("/dog") ? dogUseCase.execute(args) : unknownCommandUseCase.execute();
+      if (rawText.startsWith("/dog") && !args) return dogUseCase.execute({ chatId });
+      return unknownCommandUseCase.execute({ chatId });
     default:
-      return unknownCommandUseCase.execute();
+      return unknownCommandUseCase.execute({ chatId });
   }
 }
 
@@ -47,12 +56,9 @@ async function handleTelegramWebhook(c) {
   const update = await c.req.json().catch(() => null);
   const message = update?.message;
   if (message?.chat?.id != null) {
-    const chatId = message.chat.id;
-    getCommandReply(message)
-      .then((reply) => telegramDeliveryUseCase.sendReply({ chatId, reply }))
-      .catch((error) => {
-        console.error(`Не удалось ответить на апдейт ${update.update_id}`, error.message);
-      });
+    dispatchCommand(message).catch((error) => {
+      console.error(`Не удалось ответить на апдейт ${update.update_id}`, error.message);
+    });
   }
 
   return c.body(null);

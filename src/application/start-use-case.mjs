@@ -1,10 +1,9 @@
-import { commandExamples } from "./bot-command-menu.mjs";
+import { startPresenter } from "../presentation/start-presenter.mjs";
+import { telegramDeliveryUseCase } from "./telegram-delivery-use-case.mjs";
 
 export const startUseCase = {
-  execute(firstName, { includeDogCommand = true } = {}) {
-    const name = typeof firstName === "string" ? firstName.trim() : "";
-    const greeting = name ? `👋 Привет, ${name}!` : "👋 Привет!";
-    const reply = `${greeting} Я умею конвертировать валюты и показывать погоду.\nПопробуй, например:\n${commandExamples}`;
-    return includeDogCommand ? `${reply}\n/dog — показать случайное фото собаки` : reply;
+  execute({ chatId, firstName, includeDogCommand }) {
+    const reply = startPresenter.greeting(firstName, { includeDogCommand });
+    return telegramDeliveryUseCase.sendReply({ chatId, reply });
   },
 };
