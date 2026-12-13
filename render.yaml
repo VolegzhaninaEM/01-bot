@@ -1,0 +1,21 @@
+services:
+  - type: web
+    name: ask-me-bot
+    runtime: node
+    plan: free
+    buildCommand: corepack enable && pnpm install --frozen-lockfile
+    startCommand: node src/index.mjs
+    envVars:
+      - key: NODE_VERSION
+        value: "24.24.0"
+      - key: PUBLIC_URL
+        fromService:
+          name: ask-me-bot
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL
+      - key: TELEGRAM_TOKEN
+        sync: false
+      - key: TELEGRAM_WEBHOOK_SECRET
+        sync: false
+      - key: WEATHER_API_KEY
+        sync: false
