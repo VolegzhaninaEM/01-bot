@@ -1,19 +1,18 @@
-import { telegramToken, webhookSecret } from "./config/bot-config.mjs";
+import { TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET } from "../token.mjs";
 
-export { webhookSecret };
-export const validWebhookSecret = /^[A-Za-z0-9_-]{1,256}$/.test(webhookSecret);
+export const validWebhookSecret = /^[A-Za-z0-9_-]{1,256}$/.test(TELEGRAM_WEBHOOK_SECRET);
 
 export const telegramApiClient = {
-  apiUrl: `https://api.telegram.org/bot${telegramToken}`,
+  apiUrl: `https://api.telegram.org/bot${TELEGRAM_TOKEN}`,
 
   async setWebhook(webhookUrl) {
     if (!webhookUrl) {
-      console.log("Set TELEGRAM_WEBHOOK_URL in token.mjs or the environment to register the Telegram webhook.");
+      console.log("Set TELEGRAM_WEBHOOK_URL to register the Telegram webhook.");
       return;
     }
 
     if (!validWebhookSecret) {
-      console.error("Set TELEGRAM_WEBHOOK_SECRET in the environment or token.mjs to 1–256 letters, digits, underscores, or hyphens.");
+      console.error("Set TELEGRAM_WEBHOOK_SECRET to 1–256 letters, digits, underscores, or hyphens.");
       return;
     }
 
@@ -21,7 +20,7 @@ export const telegramApiClient = {
       const response = await fetch(`${this.apiUrl}/setWebhook`, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: JSON.stringify({ url: webhookUrl, secret_token: webhookSecret }),
+        body: JSON.stringify({ url: webhookUrl, secret_token: TELEGRAM_WEBHOOK_SECRET }),
       });
       const result = await response.json();
 

@@ -1,8 +1,9 @@
 import { timingSafeEqual } from "node:crypto";
-import { telegramApiClient, validWebhookSecret, webhookSecret } from "../adapters/telegram-api-client.mjs";
+import { TELEGRAM_WEBHOOK_SECRET } from "../token.mjs";
+import { telegramApiClient, validWebhookSecret } from "../adapters/telegram-api-client.mjs";
 import { botCommandMenu } from "./bot-command-menu.mjs";
 
-const expectedSecret = Buffer.from(webhookSecret);
+const expectedSecret = Buffer.from(TELEGRAM_WEBHOOK_SECRET);
 
 export const telegramDeliveryUseCase = {
   register(webhookUrl) {
