@@ -2,7 +2,7 @@
 !include <C4/C4_Container>
 !pragma layout smetana
 
-title C4 · Контейнеры · Telegram-бот Week 1
+title C4 · Контейнеры · Telegram-бот Week 1 в продакшене
 LAYOUT_LEFT_RIGHT()
 
 System_Ext(telegram, "Telegram", "Доставляет обновления и предоставляет Bot API.")
@@ -11,11 +11,11 @@ System_Ext(rates, "Frankfurter", "Возвращает курс валютной
 System_Ext(dogs, "Dog CEO", "Возвращает ссылку на случайное фото собаки.")
 
 System_Boundary(bot, "Telegram-бот Week 1") {
-    Container(backend, "HTTP-бэкенд", "Node.js, Hono", "Обрабатывает /start, /weather, /convert и /dog. Отправляет текст и фото через Telegram Bot API.")
+    Container(backend, "HTTP-бэкенд", "Node.js, Hono", "Показывает приветствие и подсказку, конвертирует валюты, сообщает текущую погоду и отправляет случайное фото собаки.")
 }
 
-Rel(telegram, backend, "Доставляет обновление на POST /telegram/webhook", "HTTPS через Cloudflare Tunnel")
-Rel(backend, telegram, "Регистрирует вебхук и отправляет ответы", "HTTPS, JSON")
+Rel(telegram, backend, "Доставляет POST /telegram/webhook на Render", "HTTPS, JSON")
+Rel(backend, telegram, "Регистрирует вебхук и меню команд, отправляет ответы", "HTTPS, JSON")
 Rel(backend, weather, "Запрашивает текущую погоду по городу", "HTTPS, JSON")
 Rel(backend, rates, "Запрашивает курс валютной пары", "HTTPS, JSON")
 Rel(backend, dogs, "Запрашивает ссылку на фото", "HTTPS, JSON")
