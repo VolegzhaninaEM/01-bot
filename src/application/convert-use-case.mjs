@@ -1,9 +1,11 @@
-import { frankfurterApiClient } from "../adapters/frankfurter-api-client.mjs";
+import { frankfurterApiClient, UNKNOWN_CURRENCY } from "../adapters/frankfurter-api-client.mjs";
 
 const currencyCode = /^[A-Za-z]{3}$/;
 const decimalAmount = /^\+?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/;
 const integerFormat = new Intl.NumberFormat("en-US");
 const resultScale = 4;
+// Telegram must fit both formatted amounts and the rate in one reply.
+const maxAmountLength = 1000;
 const usage = "Формат: /convert <сумма> <из валюты> <в валюту>\nНапример: /convert 100 USD EUR";
 const unavailable = "⚠️ Сервис курсов сейчас недоступен, попробуй позже.";
 
@@ -40,16 +42,24 @@ export const convertUseCase = {
     if (!decimalAmount.test(amountText) || !currencyCode.test(fromCode) || !currencyCode.test(toCode) || extra) {
       return `🤔 Не понял запрос.\n${usage}`;
     }
+    if (amountText.length > maxAmountLength) {
+      return `🤔 Слишком длинная сумма. Введи сумму длиной до ${maxAmountLength} символов.\n${usage}`;
+    }
 
     const amount = parseDecimal(amountText);
     if (amount.units === 0n) return `🤔 Не понял запрос.\n${usage}`;
 
     const from = fromCode.toUpperCase();
     const to = toCode.toUpperCase();
-    const quote = await frankfurterApiClient.getRate(from, to).catch(() => null);
-    if (!quote) return unavailable;
-    if (quote.unknownCurrency) {
-      return `❌ Не знаю такую валюту (${quote.unknownCurrency}).\n${usage}`;
+    let quote;
+    try {
+      quote = await frankfurterApiClient.getRate(from, to);
+    } catch (error) {
+      if (error.code === UNKNOWN_CURRENCY) {
+        return `❌ Не знаю такую валюту (${error.currency}).\n${usage}`;
+      }
+      console.error(`Не удалось получить курс ${from}/${to}: ${error.message}`);
+      return unavailable;
     }
 
     const converted = formatConvertedAmount(amount, parseDecimal(String(quote.rate)));
