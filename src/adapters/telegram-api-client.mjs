@@ -66,8 +66,16 @@ export const telegramApiClient = {
       body: JSON.stringify({ chat_id: chatId, ...payload }),
     });
 
-    if (!response.ok) {
-      throw new Error(`${method}: HTTP ${response.status}`);
+    const result = await response.json().catch(() => undefined);
+    if (!response.ok || result?.ok !== true) {
+      const description = typeof result?.description === "string" ? result.description.trim() : "";
+      const fallback = response.ok
+        ? "expected a Telegram response with ok: true"
+        : response.statusText || "Telegram rejected the request";
+      throw Object.assign(new Error(`${method}: HTTP ${response.status}: ${description || fallback}`), {
+        code: "TELEGRAM_REPLY_FAILED",
+        status: response.status,
+      });
     }
   },
 };

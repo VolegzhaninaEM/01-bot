@@ -18,15 +18,7 @@ const commandDefinitions = [
   { command: "dog", description: "Показать случайное фото собаки" },
 ];
 
-const commandsWithExamples = [convertCommand, weatherCommand];
-
-export const commandExamples = commandsWithExamples.map(({ example }) => example).join("\n");
-
-export const commandHelp = commandsWithExamples
-  .map(({ command, parameters, description, example }) =>
-    `/${command} ${parameters} — ${description}, например ${example}`,
-  )
-  .join("\n");
+export const commandsWithExamples = [convertCommand, weatherCommand];
 
 export const botCommandMenu = commandDefinitions.map(({ command, parameters, description }) => ({
   command,
