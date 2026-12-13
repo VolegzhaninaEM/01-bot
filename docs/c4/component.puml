@@ -1,0 +1,56 @@
+@startuml
+!include <C4/C4_Component>
+!pragma layout smetana
+
+title C4 · Компоненты · HTTP-бэкенд Week 1
+
+System_Ext(telegram, "Telegram", "Доставляет обновления и принимает вызовы Bot API.")
+System_Ext(weather, "WeatherAPI", "Публикует текущие погодные данные.")
+System_Ext(rates, "Frankfurter", "Публикует курсы валют.")
+System_Ext(dogs, "Dog CEO", "Предоставляет фотографии собак.")
+
+Container_Boundary(backend, "HTTP-бэкенд · Node.js / Hono") {
+    Component(entry, "src/index.mjs", "Node.js", "Читает конфигурацию запуска и вызывает serve().")
+
+    Boundary(presentation, "presentation") {
+        Component(httpApp, "httpApp", "Hono", "Подключает маршрут вебхука и обрабатывает неизвестные HTTP-пути.")
+        Component(telegramWebhookRouter, "telegramWebhookRouter", "JavaScript", "Разбирает команды Telegram и передаёт поля сценариям.")
+        Component(presenters, "Presenters команд", "JavaScript", "Оформляют тексты ответов.")
+    }
+    Boundary(application, "application") {
+        Component(commands, "Сценарии команд", "JavaScript", "Выбирают ответ и получателя.")
+        Component(telegramDeliveryUseCase, "telegramDeliveryUseCase", "JavaScript", "Проверяет секрет вебхука, регистрирует бота и передаёт ответ адаптеру.")
+    }
+    Boundary(adapters, "adapters") {
+        Component(telegramApiClient, "telegramApiClient", "JavaScript", "Отправляет сообщения и фото через Bot API.")
+        Component(weatherApiClient, "weatherApiClient", "JavaScript", "Получает текущую погоду.")
+        Component(frankfurterApiClient, "frankfurterApiClient", "JavaScript", "Получает курс и дату курса.")
+        Component(dogApiClient, "dogApiClient", "JavaScript", "Получает ссылку на фото.")
+    }
+}
+
+Rel(entry, httpApp, "Запускает")
+Rel(entry, telegramWebhookRouter, "Передаёт URL для регистрации")
+Rel(telegram, httpApp, "Доставляет обновление", "POST /telegram/webhook")
+Rel(httpApp, telegramWebhookRouter, "Направляет запрос")
+Rel(telegramWebhookRouter, commands, "Вызывает сценарий")
+Rel(telegramWebhookRouter, telegramDeliveryUseCase, "Проверяет секрет и запускает регистрацию")
+Rel(commands, presenters, "Получают текст ответа")
+Rel(commands, telegramDeliveryUseCase, "Передают получателя и ответ")
+Rel(commands, weatherApiClient, "Запрашивают текущую погоду")
+Rel(commands, frankfurterApiClient, "Запрашивают курс валютной пары")
+Rel(commands, dogApiClient, "Запрашивают фото")
+Rel(telegramDeliveryUseCase, telegramApiClient, "Регистрирует бота и отправляет ответ")
+Rel(telegramApiClient, telegram, "Вызывает Bot API", "HTTPS, JSON")
+Rel(weatherApiClient, weather, "Запрашивает текущую погоду", "GET /v1/current.json")
+Rel(frankfurterApiClient, rates, "Запрашивает курс", "GET /v2/rate/{base}/{quote}")
+Rel(dogApiClient, dogs, "Запрашивает фото", "GET /api/breeds/image/random")
+
+note right of presenters
+  Сценарии напрямую импортируют presenter'ы.
+  При введении выходных портов зависимость
+  будет идти через порт приложения.
+end note
+
+SHOW_LEGEND()
+@enduml
