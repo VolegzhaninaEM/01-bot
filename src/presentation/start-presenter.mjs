@@ -1,4 +1,4 @@
-import { commandsWithExamples } from "../application/bot-command-menu.mjs";
+import { commandsWithExamples } from "./bot-command-menu.mjs";
 
 export const startPresenter = {
   greeting(firstName, { includeDogCommand = true } = {}) {
