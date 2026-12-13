@@ -14,8 +14,8 @@ System_Ext(rates, "Frankfurter", "api.frankfurter.dev")
 System_Ext(dogs, "Dog CEO", "dog.ceo и images.dog.ceo")
 
 Deployment_Node(workstation, "Компьютер разработчика", "Локальная среда") {
-    Deployment_Node(tunnel, "cloudflared", "npm run tunnel", "Открывает исходящий туннель. Проксирует запросы на 127.0.0.1:3002.")
-    Deployment_Node(node, "Node.js", "npm start") {
+    Deployment_Node(tunnel, "cloudflared", "pnpm run tunnel", "Открывает исходящий туннель. Проксирует запросы на 127.0.0.1:3002.")
+    Deployment_Node(node, "Node.js", "pnpm start") {
         Container(backend, "HTTP-бэкенд", "Hono / @hono/node-server", "Слушает PORT, по умолчанию 3002. Для регистрации использует публичный URL вебхука.")
     }
 }

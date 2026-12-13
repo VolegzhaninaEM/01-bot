@@ -4,13 +4,13 @@
 
 ## Запуск
 
-1. Выполни `npm install` в корне проекта.
+1. Выполни `pnpm install --frozen-lockfile` в корне проекта.
 2. Укажи `TELEGRAM_TOKEN` в локальном файле `token.mjs` по образцу `token.example.mjs`. Задай `TELEGRAM_WEBHOOK_SECRET` и `WEATHER_API_KEY` через переменные окружения или добавь их в этот файл как именованные экспорты.
-3. Выполни `npm run tunnel` в отдельном терминале. Скопируй публичный HTTPS-адрес, который выведет Cloudflare.
-4. Вставь HTTPS-адрес туннеля в `LOCAL_WEBHOOK_URL` в `src/index.mjs` и запусти `npm start` из корня проекта. Бот добавит путь `/telegram/webhook`. Полный URL также можно передать при запуске.
+3. Выполни `pnpm run tunnel` в отдельном терминале. Скопируй публичный HTTPS-адрес, который выведет Cloudflare.
+4. Вставь HTTPS-адрес туннеля в `LOCAL_WEBHOOK_URL` в `src/index.mjs` и запусти `pnpm start` из корня проекта. Бот добавит путь `/telegram/webhook`. Полный URL также можно передать при запуске.
 
    ```sh
-   TELEGRAM_WEBHOOK_URL=https://example.trycloudflare.com/telegram/webhook npm start
+   TELEGRAM_WEBHOOK_URL=https://example.trycloudflare.com/telegram/webhook pnpm start
    ```
 
 ## Команды
