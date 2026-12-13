@@ -1,13 +1,13 @@
-import { TELEGRAM_TOKEN, TELEGRAM_WEBHOOK_SECRET } from "../token.mjs";
+import { config } from "../config.mjs";
 
-export const validWebhookSecret = /^[A-Za-z0-9_-]{1,256}$/.test(TELEGRAM_WEBHOOK_SECRET);
+export const validWebhookSecret = /^[A-Za-z0-9_-]{1,256}$/.test(config.telegramWebhookSecret);
 
 export const telegramApiClient = {
-  apiUrl: `https://api.telegram.org/bot${TELEGRAM_TOKEN}`,
+  apiUrl: `https://api.telegram.org/bot${config.telegramToken}`,
 
   async setWebhook(webhookUrl) {
     if (!webhookUrl) {
-      console.log("Set TELEGRAM_WEBHOOK_URL to register the Telegram webhook.");
+      console.log("Set PUBLIC_URL to register the Telegram webhook.");
       return;
     }
 
@@ -20,7 +20,7 @@ export const telegramApiClient = {
       const response = await fetch(`${this.apiUrl}/setWebhook`, {
         method: "POST",
         headers: { "Content-Type": "application/json; charset=utf-8" },
-        body: JSON.stringify({ url: webhookUrl, secret_token: TELEGRAM_WEBHOOK_SECRET }),
+        body: JSON.stringify({ url: webhookUrl, secret_token: config.telegramWebhookSecret }),
       });
       const result = await response.json();
 

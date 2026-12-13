@@ -16,7 +16,7 @@ System_Ext(dogs, "Dog CEO", "dog.ceo и images.dog.ceo")
 Deployment_Node(workstation, "Компьютер разработчика", "Локальная среда") {
     Deployment_Node(tunnel, "cloudflared", "pnpm run tunnel", "Открывает исходящий туннель. Проксирует запросы на 127.0.0.1:3002.")
     Deployment_Node(node, "Node.js", "pnpm start") {
-        Container(backend, "HTTP-бэкенд", "Hono / @hono/node-server", "Слушает PORT, по умолчанию 3002. Читает публичный URL вебхука из token.mjs или окружения.")
+        Container(backend, "HTTP-бэкенд", "Hono / @hono/node-server", "Проверяет обязательные переменные окружения при запуске. Читает PORT и PUBLIC_URL через src/config.mjs.")
     }
 }
 

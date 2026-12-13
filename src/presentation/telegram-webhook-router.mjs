@@ -5,6 +5,7 @@ import { telegramDeliveryUseCase } from "../application/telegram-delivery-use-ca
 import { unknownCommandUseCase } from "../application/unknown-command-use-case.mjs";
 import { weatherUseCase } from "../application/weather-use-case.mjs";
 
+const TELEGRAM_WEBHOOK_PATH = "/telegram/webhook";
 const commandPattern = /^\/(?<name>\w+)(?:@\w+)?(?:\s+(?<args>.*))?$/s;
 const decimalAmount = /^[+-]?(?:\d+(?:[.,]\d+)?|[.,]\d+)$/;
 
@@ -38,12 +39,14 @@ async function dispatchCommand(message) {
   }
 }
 
-export function registerTelegramBot(webhookUrl) {
+export function registerTelegramBot(publicUrl) {
+  const baseUrl = publicUrl?.trim().replace(/\/+$/, "");
+  const webhookUrl = baseUrl ? `${baseUrl}${TELEGRAM_WEBHOOK_PATH}` : undefined;
   return telegramDeliveryUseCase.register(webhookUrl);
 }
 
 export function registerTelegramWebhookRoute(app) {
-  app.post("/telegram/webhook", handleTelegramWebhook);
+  app.post(TELEGRAM_WEBHOOK_PATH, handleTelegramWebhook);
 }
 
 async function handleTelegramWebhook(c) {

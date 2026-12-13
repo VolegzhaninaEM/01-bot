@@ -7,15 +7,15 @@
 1. Выполни `pnpm install --frozen-lockfile` в корне проекта.
 2. Если в корне проекта ещё нет `.env`, скопируй шаблон [`.env.example`](.env.example) в `.env`. Заполни `TELEGRAM_TOKEN`, `TELEGRAM_WEBHOOK_SECRET` и `WEATHER_API_KEY`.
 3. Выполни `pnpm run tunnel` в отдельном терминале. Скопируй публичный HTTPS-адрес, который выведет Cloudflare.
-4. Добавь к HTTPS-адресу путь `/telegram/webhook` и сохрани полный URL в `.env` как `TELEGRAM_WEBHOOK_URL`.
+4. Сохрани публичный HTTPS-адрес туннеля в `.env.local` как `PUBLIC_URL`. Бот добавит путь `/telegram/webhook` при регистрации.
 
    ```dotenv
-   TELEGRAM_WEBHOOK_URL=https://example.trycloudflare.com/telegram/webhook
+   PUBLIC_URL=https://example.trycloudflare.com
    ```
 
-5. Запусти `pnpm start` из корня проекта. При смене туннеля обнови `TELEGRAM_WEBHOOK_URL` в `.env` и перезапусти бота.
+5. Запусти `pnpm start` из корня проекта. При смене туннеля обнови `PUBLIC_URL` в `.env.local` и перезапусти бота.
 
-`pnpm start` загружает `.env`, а `token.mjs` экспортирует настройки как именованные константы. Значения, уже заданные в окружении, имеют приоритет над `.env`. Для регистрации вебхука нужны `TELEGRAM_WEBHOOK_URL` и `TELEGRAM_WEBHOOK_SECRET`. Сервер читает `PORT` и по умолчанию слушает порт `3002`. Скрипт `pnpm run tunnel` направляет запросы на `127.0.0.1:3002`.
+`pnpm start` загружает `.env`, затем `.env.local`. Переменные процесса имеют приоритет над обоими файлами. Для запуска заполни `TELEGRAM_TOKEN`, `TELEGRAM_WEBHOOK_SECRET`, `PUBLIC_URL`, `WEATHER_API_KEY` и `PORT`. Если переменная отсутствует или пуста, приложение завершится до запуска сервера. При деплое задай `PUBLIC_URL` как базовый HTTPS-адрес приложения в окружении сервиса. В шаблоне указан `PORT=3002`, на этот порт направляет запросы скрипт `pnpm run tunnel`.
 
 ## Команды
 

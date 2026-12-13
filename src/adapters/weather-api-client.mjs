@@ -1,4 +1,4 @@
-import { WEATHER_API_KEY } from "../token.mjs";
+import { config } from "../config.mjs";
 
 export const CITY_NOT_FOUND = "CITY_NOT_FOUND";
 const CITY_NOT_FOUND_CODE = 1006;
@@ -35,14 +35,14 @@ function validateFields(fields, isValid, expected, status) {
 
 export const weatherApiClient = {
   async getCurrentWeather(city) {
-    if (!WEATHER_API_KEY) {
+    if (!config.weatherApiKey) {
       throw Object.assign(new Error("WeatherAPI is unconfigured: WEATHER_API_KEY is missing"), {
         code: "MISSING_API_KEY",
       });
     }
 
     const url = new URL("https://api.weatherapi.com/v1/current.json");
-    url.search = new URLSearchParams({ key: WEATHER_API_KEY, q: city, lang: "ru" });
+    url.search = new URLSearchParams({ key: config.weatherApiKey, q: city, lang: "ru" });
     const response = await fetch(url, { signal: AbortSignal.timeout(8000) }).catch((error) => {
       const timedOut = error.name === "TimeoutError";
       throw Object.assign(new Error(timedOut ? "WeatherAPI request timed out" : "WeatherAPI network request failed"), {
