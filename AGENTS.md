@@ -43,7 +43,7 @@
 | Application | `application/` | Проверяет смысл входных значений, выполняет сценарий и решает, что и кому отправить. Получает текст у presenter и вызывает доставку через адаптер. | `convertUseCase` |
 | Adapters | `adapters/` | Выполняет ввод-вывод с внешними системами. | `telegramApiClient` |
 
-Основное направление зависимостей — `presentation → application → adapters`. Единственное временное исключение для импорта из `presentation` в `application` — use case может импортировать свой presenter.
+Основное направление зависимостей — `presentation → application → adapters`. Единственное временное исключение `application → presentation` разрешает use case импортировать свой presenter.
 
 Объявляй по одному объекту use case и по одному объекту presenter на сценарий, каждый в своём файле. Именуй presenter по шаблону `<scenario>Presenter` и размещай его в `presentation/`. Называй методы по результату сценария, например `converted`, `unknownCurrency` и `ratesUnavailable`. Методы принимают простые данные и только оформляют и возвращают строки. Ввод-вывод остаётся в адаптерах, а бизнес-решения и выбор получателя — в use case.
 
