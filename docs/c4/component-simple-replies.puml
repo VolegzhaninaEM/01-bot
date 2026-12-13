@@ -11,6 +11,7 @@ Container_Boundary(backend, "HTTP-бэкенд · Node.js / Hono") {
         Component(telegramWebhookRouter, "telegramWebhookRouter", "JavaScript", "Разбирает команду Telegram.")
         Component(startPresenter, "startPresenter", "JavaScript", "Оформляет приветствие.")
         Component(unknownCommandPresenter, "unknownCommandPresenter", "JavaScript", "Оформляет подсказку.")
+        Component(botCommandMenu, "bot-command-menu.mjs", "JavaScript", "Предоставляет описания и примеры команд.")
     }
     Boundary(application, "application") {
         Component(startUseCase, "startUseCase", "JavaScript", "Отправляет приветствие.")
@@ -26,6 +27,8 @@ Rel(telegramWebhookRouter, startUseCase, "Передаёт chatId и имя")
 Rel(telegramWebhookRouter, unknownCommandUseCase, "Передаёт chatId")
 Rel(startUseCase, startPresenter, "Получает текст приветствия")
 Rel(unknownCommandUseCase, unknownCommandPresenter, "Получает текст подсказки")
+Rel(startPresenter, botCommandMenu, "Берёт примеры команд")
+Rel(unknownCommandPresenter, botCommandMenu, "Берёт описания, параметры и примеры команд")
 Rel(startUseCase, telegramDeliveryUseCase, "Передаёт получателя и ответ")
 Rel(unknownCommandUseCase, telegramDeliveryUseCase, "Передаёт получателя и ответ")
 Rel(telegramDeliveryUseCase, telegramApiClient, "Передаёт сообщение")

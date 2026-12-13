@@ -13,6 +13,7 @@ Container_Boundary(backend, "HTTP-бэкенд · Node.js / Hono") {
         Component(httpApp, "httpApp", "Hono", "Подключает маршрут вебхука и обрабатывает неизвестные HTTP-пути.")
         Component(telegramWebhookRouter, "telegramWebhookRouter", "JavaScript", "Разбирает команды Telegram и передаёт поля сценариям.")
         Component(presenters, "Presenter'ы команд", "JavaScript", "Оформляют тексты ответов.")
+        Component(botCommandMenu, "bot-command-menu.mjs", "JavaScript", "Формирует описания для меню Telegram и предоставляет примеры команд.")
     }
     Boundary(application, "application") {
         Component(commands, "Сценарии команд", "JavaScript", "Проверяют входные данные, выбирают ответ и получателя.")
@@ -28,10 +29,11 @@ Rel(entry, telegramWebhookRouter, "Инициирует регистрацию �
 Rel(telegram, httpApp, "Доставляет обновление", "POST /telegram/webhook")
 Rel(httpApp, telegramWebhookRouter, "Направляет запрос")
 Rel(telegramWebhookRouter, commands, "Передаёт поля команды в execute()")
-Rel(telegramWebhookRouter, telegramDeliveryUseCase, "Поручает проверку вебхука и регистрацию бота")
+Rel(telegramWebhookRouter, botCommandMenu, "Получает готовое меню команд")
+Rel(telegramWebhookRouter, telegramDeliveryUseCase, "Передаёт URL вебхука и готовое меню при регистрации, поручает проверку секрета")
 Rel(commands, presenters, "Получают текст ответа")
 Rel(commands, telegramDeliveryUseCase, "Передают получателя и ответ")
-Rel(telegramDeliveryUseCase, telegramApiClient, "Регистрирует бота и отправляет ответ")
+Rel(telegramDeliveryUseCase, telegramApiClient, "Передаёт вебхук и меню на регистрацию, передаёт ответы")
 Rel(telegramApiClient, telegram, "Вызывает Bot API", "HTTPS, JSON")
 
 note right of commands
