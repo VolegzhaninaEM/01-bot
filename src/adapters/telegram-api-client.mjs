@@ -1,6 +1,24 @@
 import { config } from "../config.mjs";
 
 const photoTimeoutMs = 5000;
+const botInfoTimeoutMs = 3000;
+
+async function getDraftMarkup(apiUrl, draft) {
+  try {
+    const response = await fetch(`${apiUrl}/getMe`, { signal: AbortSignal.timeout(botInfoTimeoutMs) });
+    const body = await response.json();
+    const username = body?.result?.username;
+    if (!response.ok || body?.ok !== true || typeof username !== "string" || !/^\w+$/.test(username)) {
+      return undefined;
+    }
+
+    const url = new URL(`https://t.me/${username}`);
+    url.searchParams.set("text", draft.text);
+    return { inline_keyboard: [[{ text: draft.label, url: url.href }]] };
+  } catch {
+    return undefined;
+  }
+}
 
 export const validWebhookSecret = /^[A-Za-z0-9_-]{1,256}$/.test(config.telegramWebhookSecret);
 
@@ -58,14 +76,16 @@ export const telegramApiClient = {
   },
 
   async sendReply({ chatId, reply }) {
-    const isText = typeof reply === "string";
-    const method = isText ? "sendMessage" : "sendPhoto";
-    const payload = isText ? { text: reply } : { photo: reply.photo };
+    const message = typeof reply === "string" ? { text: reply } : reply;
+    const isPhoto = "photo" in message;
+    const method = isPhoto ? "sendPhoto" : "sendMessage";
+    const payload = isPhoto ? { photo: message.photo } : { text: message.text };
+    if (message.draft) payload.reply_markup = await getDraftMarkup(this.apiUrl, message.draft);
     const response = await fetch(`${this.apiUrl}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, ...payload }),
-      signal: isText ? undefined : AbortSignal.timeout(photoTimeoutMs),
+      signal: isPhoto ? AbortSignal.timeout(photoTimeoutMs) : undefined,
     });
 
     const result = await response.json().catch(() => undefined);

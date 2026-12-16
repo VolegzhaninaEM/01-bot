@@ -29,7 +29,11 @@ async function dispatchCommand(message) {
     case "weather":
       return weatherUseCase.execute({ chatId, city: args });
     case "convert":
-      return convertUseCase.execute({ chatId, ...parseConvertArgs(args) });
+      return convertUseCase.execute({
+        chatId,
+        offerDraft: args === "" && message.chat.type === "private",
+        ...parseConvertArgs(args),
+      });
     case "joke": {
       const [category, extraArg] = args.split(" ");
       return jokeUseCase.execute({ chatId, category, hasExtraArgs: extraArg !== undefined });

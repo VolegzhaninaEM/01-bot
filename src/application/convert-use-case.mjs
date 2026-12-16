@@ -5,8 +5,10 @@ import { telegramDeliveryUseCase } from "./telegram-delivery-use-case.mjs";
 const currencyCode = /^[A-Za-z]{3}$/;
 
 export const convertUseCase = {
-  async execute({ chatId, amount, from, to, hasExtraArgs }) {
-    const reply = await getConversionReply({ amount, from, to, hasExtraArgs });
+  async execute({ chatId, amount, from, to, hasExtraArgs, offerDraft }) {
+    const reply = offerDraft
+      ? convertPresenter.requestWithDraft()
+      : await getConversionReply({ amount, from, to, hasExtraArgs });
     await telegramDeliveryUseCase.sendReply({ chatId, reply });
   },
 };
