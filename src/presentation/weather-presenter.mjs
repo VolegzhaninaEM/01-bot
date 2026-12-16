@@ -1,4 +1,5 @@
-const usage = "Формат: /weather <город>\nНапример: /weather Минск";
+const example = "/weather Минск";
+const usage = `Формат: /weather <город>\nНапример: ${example}`;
 
 export const weatherPresenter = {
   missingCity() {

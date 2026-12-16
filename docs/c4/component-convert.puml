@@ -18,17 +18,17 @@ Container_Boundary(backend, "HTTP-бэкенд · Node.js / Hono") {
     }
     Boundary(adapters, "adapters") {
         Component(frankfurterApiClient, "frankfurterApiClient", "JavaScript", "Получает курс и сообщает об ошибках Frankfurter.")
-        Component(telegramApiClient, "telegramApiClient", "JavaScript", "Отправляет ответ через Bot API.")
+        Component(telegramApiClient, "telegramApiClient", "JavaScript", "Узнаёт имя бота и добавляет ссылку на черновик к текстовому ответу.")
     }
 }
 
-Rel(telegramWebhookRouter, convertUseCase, "Передаёт chatId, сумму и коды валют отдельными полями")
+Rel(telegramWebhookRouter, convertUseCase, "Передаёт chatId, сумму и коды валют отдельными полями и данные черновика при наличии")
 Rel(convertUseCase, frankfurterApiClient, "Получает курс и дату")
 Rel(frankfurterApiClient, rates, "Запрашивает курс", "GET /v2/rate/{base}/{quote}")
 Rel(convertUseCase, convertPresenter, "Получает текст результата")
-Rel(convertUseCase, telegramDeliveryUseCase, "Передаёт получателя и ответ")
-Rel(telegramDeliveryUseCase, telegramApiClient, "Передаёт сообщение")
-Rel(telegramApiClient, telegram, "Отправляет сообщение", "POST /sendMessage")
+Rel(convertUseCase, telegramDeliveryUseCase, "Передаёт получателя, текст и необязательные данные черновика")
+Rel(telegramDeliveryUseCase, telegramApiClient, "Передаёт сообщение и данные черновика")
+Rel(telegramApiClient, telegram, "Узнаёт имя бота для ссылки и отправляет сообщение", "GET /getMe, POST /sendMessage")
 
 SHOW_LEGEND()
 @enduml

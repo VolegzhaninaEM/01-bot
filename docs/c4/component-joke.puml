@@ -18,17 +18,17 @@ Container_Boundary(backend, "HTTP-бэкенд · Node.js / Hono") {
     }
     Boundary(adapters, "adapters") {
         Component(jokeApiClient, "jokeApiClient", "JavaScript", "Разбирает и проверяет ответ. Распознаёт отсутствие шуток по error=true, internalError=false и коду 106 до общей обработки HTTP-ошибок.")
-        Component(telegramApiClient, "telegramApiClient", "JavaScript", "Отправляет ответ через Bot API.")
+        Component(telegramApiClient, "telegramApiClient", "JavaScript", "Узнаёт имя бота и добавляет ссылку на черновик к текстовому ответу.")
     }
 }
 
-Rel(telegramWebhookRouter, jokeUseCase, "Передаёт chatId, категорию и признак лишних аргументов")
+Rel(telegramWebhookRouter, jokeUseCase, "Передаёт chatId, категорию и признак лишних аргументов и данные черновика при наличии")
 Rel(jokeUseCase, jokeApiClient, "Запрашивает шутку из выбранной категории или Any")
 Rel(jokeApiClient, jokes, "Запрашивает шутку в безопасном режиме", "GET /joke/{category}?safe-mode")
 Rel(jokeUseCase, jokePresenter, "Получает шутку, подсказку или сообщение об ошибке в виде текста")
-Rel(jokeUseCase, telegramDeliveryUseCase, "Передаёт получателя и текст")
-Rel(telegramDeliveryUseCase, telegramApiClient, "Передаёт сообщение")
-Rel(telegramApiClient, telegram, "Отправляет сообщение", "POST /sendMessage")
+Rel(jokeUseCase, telegramDeliveryUseCase, "Передаёт получателя, текст и необязательные данные черновика")
+Rel(telegramDeliveryUseCase, telegramApiClient, "Передаёт сообщение и данные черновика")
+Rel(telegramApiClient, telegram, "Узнаёт имя бота для ссылки и отправляет сообщение", "GET /getMe, POST /sendMessage")
 
 SHOW_LEGEND()
 @enduml

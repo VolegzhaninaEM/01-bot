@@ -8,13 +8,6 @@ export const convertPresenter = {
     return `🤔 Не понял запрос.\n${usage}`;
   },
 
-  requestWithDraft() {
-    return {
-      text: usage,
-      draft: { label: "Заполнить команду", text: example },
-    };
-  },
-
   amountTooLarge() {
     return `🤔 Сумма слишком велика для пересчёта.\n${usage}`;
   },

@@ -43,4 +43,12 @@ note right of bot
     Например, в группе работает /convert@MyBot 12,5 EUR RUB.
 end note
 
+opt Пользователь отправил /convert без аргументов в личном чате и получил кнопку
+    note right of bot
+        К ответу добавлена кнопка «Заполнить команду».
+    end note
+    user -> user : Нажимает кнопку и получает /convert 100 USD EUR в поле ввода
+    user -> bot : Отправляет отредактированную команду
+end
+
 @enduml

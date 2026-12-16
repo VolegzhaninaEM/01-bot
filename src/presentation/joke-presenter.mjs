@@ -1,4 +1,5 @@
-const formatHint = "Формат: /joke или /joke <категория>\nНапример: /joke programming";
+const example = "/joke programming";
+const formatHint = `Формат: /joke или /joke <категория>\nНапример: ${example}`;
 const maxCategoryPreviewLength = 100;
 
 export const jokePresenter = {

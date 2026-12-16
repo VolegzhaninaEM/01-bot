@@ -5,7 +5,7 @@ import { startUseCase } from "../application/start-use-case.mjs";
 import { telegramDeliveryUseCase } from "../application/telegram-delivery-use-case.mjs";
 import { unknownCommandUseCase } from "../application/unknown-command-use-case.mjs";
 import { weatherUseCase } from "../application/weather-use-case.mjs";
-import { botCommandMenu } from "./bot-command-menu.mjs";
+import { botCommandMenu, commandsWithExamples } from "./bot-command-menu.mjs";
 
 const TELEGRAM_WEBHOOK_PATH = "/telegram/webhook";
 const commandPattern = /^\/(?<name>\w+)(?:@\w+)?(?:\s+(?<args>.*))?$/s;
@@ -22,21 +22,26 @@ async function dispatchCommand(message) {
   const text = typeof message.text === "string" ? message.text.trim() : "";
   const command = commandPattern.exec(text === "/" ? "/start" : text)?.groups;
   const args = command?.args?.replace(/\s+/g, " ") ?? "";
+  const name = command?.name.toLowerCase();
+  const example = args === "" && message.chat.type === "private"
+    ? commandsWithExamples.find(({ command }) => command === name)?.example
+    : undefined;
+  const draft = example ? { label: "Заполнить команду", text: example } : undefined;
 
-  switch (command?.name.toLowerCase()) {
+  switch (name) {
     case "start":
       return startUseCase.execute({ chatId, firstName: message.from?.first_name });
     case "weather":
-      return weatherUseCase.execute({ chatId, city: args });
+      return weatherUseCase.execute({ chatId, city: args, draft });
     case "convert":
       return convertUseCase.execute({
         chatId,
-        offerDraft: args === "" && message.chat.type === "private",
+        draft,
         ...parseConvertArgs(args),
       });
     case "joke": {
       const [category, extraArg] = args.split(" ");
-      return jokeUseCase.execute({ chatId, category, hasExtraArgs: extraArg !== undefined });
+      return jokeUseCase.execute({ chatId, category, hasExtraArgs: extraArg !== undefined, draft });
     }
     case "dog":
       return dogUseCase.execute({ chatId });

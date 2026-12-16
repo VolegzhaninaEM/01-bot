@@ -12,9 +12,8 @@ async function getDraftMarkup(apiUrl, draft) {
       return undefined;
     }
 
-    const url = new URL(`https://t.me/${username}`);
-    url.searchParams.set("text", draft.text);
-    return { inline_keyboard: [[{ text: draft.label, url: url.href }]] };
+    const url = `https://t.me/${username}?text=${encodeURIComponent(draft.text)}`;
+    return { inline_keyboard: [[{ text: draft.label, url }]] };
   } catch {
     return undefined;
   }
@@ -75,12 +74,11 @@ export const telegramApiClient = {
     }
   },
 
-  async sendReply({ chatId, reply }) {
-    const message = typeof reply === "string" ? { text: reply } : reply;
-    const isPhoto = "photo" in message;
+  async sendReply({ chatId, reply, draft }) {
+    const isPhoto = typeof reply !== "string";
     const method = isPhoto ? "sendPhoto" : "sendMessage";
-    const payload = isPhoto ? { photo: message.photo } : { text: message.text };
-    if (message.draft) payload.reply_markup = await getDraftMarkup(this.apiUrl, message.draft);
+    const payload = isPhoto ? { photo: reply.photo } : { text: reply };
+    if (!isPhoto && draft) payload.reply_markup = await getDraftMarkup(this.apiUrl, draft);
     const response = await fetch(`${this.apiUrl}/${method}`, {
       method: "POST",
       headers: { "Content-Type": "application/json" },

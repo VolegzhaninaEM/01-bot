@@ -27,8 +27,8 @@ async function getJokeReply(category, hasExtraArgs) {
 }
 
 export const jokeUseCase = {
-  async execute({ chatId, category = "", hasExtraArgs }) {
+  async execute({ chatId, category = "", hasExtraArgs, draft }) {
     const reply = await getJokeReply(category, hasExtraArgs);
-    return telegramDeliveryUseCase.sendReply({ chatId, reply });
+    return telegramDeliveryUseCase.sendReply({ chatId, reply, draft });
   },
 };

@@ -20,7 +20,7 @@ export const telegramDeliveryUseCase = {
     return authorized ? "authorized" : "forbidden";
   },
 
-  sendReply({ chatId, reply }) {
-    return telegramApiClient.sendReply({ chatId, reply });
+  sendReply({ chatId, reply, draft }) {
+    return telegramApiClient.sendReply({ chatId, reply, draft });
   },
 };

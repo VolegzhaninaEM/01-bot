@@ -3,9 +3,9 @@ import { weatherPresenter } from "../presentation/weather-presenter.mjs";
 import { telegramDeliveryUseCase } from "./telegram-delivery-use-case.mjs";
 
 export const weatherUseCase = {
-  async execute({ chatId, city }) {
+  async execute({ chatId, city, draft }) {
     const reply = await getWeatherReply(city);
-    await telegramDeliveryUseCase.sendReply({ chatId, reply });
+    await telegramDeliveryUseCase.sendReply({ chatId, reply, draft });
   },
 };
 
