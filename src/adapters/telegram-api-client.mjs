@@ -1,5 +1,7 @@
 import { config } from "../config.mjs";
 
+const photoTimeoutMs = 5000;
+
 export const validWebhookSecret = /^[A-Za-z0-9_-]{1,256}$/.test(config.telegramWebhookSecret);
 
 export const telegramApiClient = {
@@ -63,6 +65,7 @@ export const telegramApiClient = {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ chat_id: chatId, ...payload }),
+      signal: isText ? undefined : AbortSignal.timeout(photoTimeoutMs),
     });
 
     const result = await response.json().catch(() => undefined);

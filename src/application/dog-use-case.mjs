@@ -8,9 +8,15 @@ export const dogUseCase = {
     try {
       photo = await dogApiClient.getRandomImage();
     } catch (error) {
-      const reply = error.name === "TimeoutError" ? dogPresenter.timedOut() : dogPresenter.unavailable();
-      return telegramDeliveryUseCase.sendReply({ chatId, reply });
+      console.error("Не удалось получить фото от Dog CEO:", error.message);
+      return telegramDeliveryUseCase.sendReply({ chatId, reply: dogPresenter.unavailable() });
     }
-    return telegramDeliveryUseCase.sendReply({ chatId, reply: { photo } });
+
+    try {
+      await telegramDeliveryUseCase.sendReply({ chatId, reply: { photo } });
+    } catch (error) {
+      console.error("Не удалось отправить фото в Telegram:", error.message);
+      return telegramDeliveryUseCase.sendReply({ chatId, reply: dogPresenter.photoNotSent() });
+    }
   },
 };

@@ -10,15 +10,27 @@ const weatherCommand = {
   description: "погода сейчас",
   example: "/weather Минск",
 };
+const jokeCommand = {
+  command: "joke",
+  parameters: "[категория]",
+  description: "шутка",
+  example: "/joke programming",
+};
+const dogCommand = {
+  command: "dog",
+  description: "случайное фото собаки",
+  example: "/dog",
+};
 
 const commandDefinitions = [
   { command: "start", description: "Показать примеры команд" },
   weatherCommand,
   convertCommand,
-  { command: "dog", description: "Показать случайное фото собаки" },
+  jokeCommand,
+  dogCommand,
 ];
 
-export const commandsWithExamples = [convertCommand, weatherCommand];
+export const commandsWithExamples = [convertCommand, weatherCommand, jokeCommand, dogCommand];
 
 export const botCommandMenu = commandDefinitions.map(({ command, parameters, description }) => ({
   command,

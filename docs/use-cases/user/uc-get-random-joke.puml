@@ -17,7 +17,7 @@ note right of bot
 end note
 
 alt Доступна шутка из одной части
-    bot --> user : Присылает текст шутки
+    bot --> user : Присылает 😄 и текст шутки
 else Доступна шутка из двух частей
     bot --> user : "😄 What do you call a pile of kittens?\n\nA meowntain."
 else После категории есть лишние слова, например /joke programming please

@@ -1,11 +1,11 @@
 import { commandsWithExamples } from "./bot-command-menu.mjs";
 
 export const startPresenter = {
-  greeting(firstName, { includeDogCommand = true } = {}) {
+  greeting(firstName) {
     const name = typeof firstName === "string" ? firstName.trim() : "";
     const greeting = name ? `👋 Привет, ${name}!` : "👋 Привет!";
-    const commandExamples = commandsWithExamples.map(({ example }) => example).join("\n");
-    const reply = `${greeting} Я умею конвертировать валюты и показывать погоду.\nПопробуй, например:\n${commandExamples}`;
-    return includeDogCommand ? `${reply}\n/dog — показать случайное фото собаки` : reply;
+    const examples = commandsWithExamples.map(({ example }) => example).join("\n");
+    const capabilities = "конвертировать валюты, показывать погоду, шутить и присылать фото собак";
+    return `${greeting} Я умею ${capabilities}.\nПопробуй, например:\n${examples}`;
   },
 };

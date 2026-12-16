@@ -1,5 +1,6 @@
 import { convertUseCase } from "../application/convert-use-case.mjs";
 import { dogUseCase } from "../application/dog-use-case.mjs";
+import { jokeUseCase } from "../application/joke-use-case.mjs";
 import { startUseCase } from "../application/start-use-case.mjs";
 import { telegramDeliveryUseCase } from "../application/telegram-delivery-use-case.mjs";
 import { unknownCommandUseCase } from "../application/unknown-command-use-case.mjs";
@@ -18,11 +19,8 @@ function parseConvertArgs(args) {
 
 async function dispatchCommand(message) {
   const chatId = message.chat.id;
-  const rawText = typeof message.text === "string" ? message.text : "";
-  const text = rawText.trim();
-  if (text === "/") return startUseCase.execute({ chatId, includeDogCommand: false });
-
-  const command = commandPattern.exec(text)?.groups;
+  const text = typeof message.text === "string" ? message.text.trim() : "";
+  const command = commandPattern.exec(text === "/" ? "/start" : text)?.groups;
   const args = command?.args?.replace(/\s+/g, " ") ?? "";
 
   switch (command?.name.toLowerCase()) {
@@ -32,9 +30,12 @@ async function dispatchCommand(message) {
       return weatherUseCase.execute({ chatId, city: args });
     case "convert":
       return convertUseCase.execute({ chatId, ...parseConvertArgs(args) });
+    case "joke": {
+      const [category, extraArg] = args.split(" ");
+      return jokeUseCase.execute({ chatId, category, hasExtraArgs: extraArg !== undefined });
+    }
     case "dog":
-      if (rawText.startsWith("/dog") && !args) return dogUseCase.execute({ chatId });
-      return unknownCommandUseCase.execute({ chatId });
+      return dogUseCase.execute({ chatId });
     default:
       return unknownCommandUseCase.execute({ chatId });
   }
