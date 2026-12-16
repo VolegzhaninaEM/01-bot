@@ -38,12 +38,15 @@
 
 Точка входа `src/index.mjs` запускает Hono. Роутер в `presentation` разбирает команду и передаёт поля сценарию из `application`. Сценарий проверяет входные данные, выбирает ответ и получателя. Presenter оформляет текст, а адаптер Telegram Bot API отправляет ответ в чат.
 
+C4-диаграммы с пометкой «Целевое состояние» показывают архитектуру с учётом ТЗ [`/joke`](docs/specs/03-joke.md) и [`/dog`](docs/specs/04-dog.md).
+
 - [C4 · Контекст](docs/c4/context.puml)
 - [C4 · Контейнеры · Продакшен](docs/c4/container.puml)
 - [C4 · Компоненты](docs/c4/component.puml)
   - [Конвертация валют](docs/c4/component-convert.puml)
   - [Текущая погода](docs/c4/component-weather.puml)
   - [Приветствие и подсказка](docs/c4/component-simple-replies.puml)
+  - [Случайная шутка](docs/c4/component-joke.puml)
   - [Случайное фото собаки](docs/c4/component-dog.puml)
 - [C4 · Развёртывание · Продакшен на Render](docs/c4/deployment-production.puml)
 - [C4 · Развёртывание · Локальная разработка](docs/c4/deployment-development.puml)

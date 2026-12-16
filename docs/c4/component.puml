@@ -2,7 +2,7 @@
 !include <C4/C4_Component>
 !pragma layout smetana
 
-title C4 · Компоненты · HTTP-бэкенд Week 1
+title C4 · Компоненты · HTTP-бэкенд · Целевое состояние
 
 System_Ext(telegram, "Telegram", "Доставляет обновления и принимает вызовы Bot API.")
 
@@ -20,6 +20,7 @@ Container_Boundary(backend, "HTTP-бэкенд · Node.js / Hono") {
         Component(telegramDeliveryUseCase, "telegramDeliveryUseCase", "JavaScript", "Проверяет секрет вебхука, регистрирует бота и передаёт ответ адаптеру.")
     }
     Boundary(adapters, "adapters") {
+        Component(providerClients, "Клиенты поставщиков данных", "JavaScript", "Обращаются к Frankfurter, WeatherAPI, JokeAPI и Dog CEO.")
         Component(telegramApiClient, "telegramApiClient", "JavaScript", "Отправляет сообщения и фото через Bot API.")
     }
 }
@@ -32,14 +33,15 @@ Rel(telegramWebhookRouter, commands, "Передаёт поля команды �
 Rel(telegramWebhookRouter, botCommandMenu, "Получает готовое меню команд")
 Rel(telegramWebhookRouter, telegramDeliveryUseCase, "Передаёт URL вебхука и готовое меню при регистрации, поручает проверку секрета")
 Rel(commands, presenters, "Получают текст ответа")
+Rel(commands, providerClients, "Получают данные для ответа")
 Rel(commands, telegramDeliveryUseCase, "Передают получателя и ответ")
 Rel(telegramDeliveryUseCase, telegramApiClient, "Передаёт вебхук и меню на регистрацию, передаёт ответы")
 Rel(telegramApiClient, telegram, "Вызывает Bot API", "HTTPS, JSON")
 
 note right of commands
   Отдельные диаграммы показывают приветствие,
-  подсказку, конвертацию валют, текущую погоду
-  и случайное фото собаки.
+  подсказку, конвертацию валют, текущую погоду,
+  случайную шутку и случайное фото собаки.
 end note
 
 SHOW_LEGEND()

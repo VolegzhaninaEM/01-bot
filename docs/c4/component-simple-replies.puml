@@ -2,7 +2,7 @@
 !include <C4/C4_Component>
 !pragma layout smetana
 
-title C4 · Компоненты · Приветствие и подсказка
+title C4 · Компоненты · Приветствие и подсказка · Целевое состояние
 
 System_Ext(telegram, "Telegram", "Принимает ответы бота.")
 

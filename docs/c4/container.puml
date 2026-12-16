@@ -2,23 +2,29 @@
 !include <C4/C4_Container>
 !pragma layout smetana
 
-title C4 · Контейнеры · Telegram-бот Week 1 в продакшене
+title C4 · Контейнеры · Telegram-бот · Целевое состояние
 LAYOUT_LEFT_RIGHT()
+skinparam ranksep 95
 
-System_Ext(telegram, "Telegram", "Доставляет обновления и предоставляет Bot API.")
+System_Boundary(telegram, "Telegram") {
+    Container_Ext(telegramWebhook, "Доставка обновлений", "Вебхук", "Отправляет сообщения пользователей в бэкенд.")
+    Container_Ext(telegramApi, "Telegram Bot API", "HTTP API", "Принимает запросы на регистрацию и отправку ответов.")
+}
 System_Ext(weather, "WeatherAPI", "Возвращает текущую погоду.")
 System_Ext(rates, "Frankfurter", "Возвращает курс валютной пары.")
-System_Ext(dogs, "Dog CEO", "Возвращает ссылку на случайное фото собаки.")
+System_Ext(jokes, "JokeAPI", "Возвращает случайную шутку по категории.")
+System_Ext(dogs, "Dog CEO", "Возвращает ссылки на фото и отдаёт изображения.")
 
-System_Boundary(bot, "Telegram-бот Week 1") {
-    Container(backend, "HTTP-бэкенд", "Node.js, Hono", "Показывает приветствие и подсказку, конвертирует валюты, сообщает текущую погоду и отправляет случайное фото собаки.")
+System_Boundary(bot, "Telegram-бот") {
+    Container(backend, "HTTP-бэкенд", "Node.js, Hono", "Обрабатывает команды, отправляет текстовые ответы, в том числе шутки, и фото собак.")
 }
 
-Rel(telegram, backend, "Доставляет POST /telegram/webhook на Render", "HTTPS, JSON")
-Rel(backend, telegram, "Регистрирует вебхук и меню команд, отправляет ответы", "HTTPS, JSON")
+Rel(telegramWebhook, backend, "Доставляет обновления", "HTTPS, POST /telegram/webhook")
+Rel(backend, telegramApi, "Регистрирует вебхук и меню, отправляет ответы", "HTTPS, JSON")
 Rel(backend, weather, "Запрашивает текущую погоду по городу", "HTTPS, JSON")
 Rel(backend, rates, "Запрашивает курс валютной пары", "HTTPS, JSON")
-Rel(backend, dogs, "Запрашивает ссылку на фото", "HTTPS, JSON")
+Rel(backend, jokes, "Запрашивает шутку в безопасном режиме", "HTTPS, JSON")
+Rel(backend, dogs, "Запрашивает ссылку на случайное фото", "HTTPS, JSON")
 
 SHOW_LEGEND()
 @enduml
